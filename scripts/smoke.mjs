@@ -97,7 +97,14 @@ try {
     return registrations.length > 0;
   });
   assert(registration, 'service worker registered');
-  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
+  const controlled = await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    return Boolean(navigator.serviceWorker.controller);
+  });
+  if (!controlled) {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), { timeout: 15000 });
+  }
 
   await page.setOfflineMode(true);
   await page.reload({ waitUntil: 'domcontentloaded' });
