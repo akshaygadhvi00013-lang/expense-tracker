@@ -61,7 +61,9 @@ A plain bookmark also works: the default view is always the quick-add form. Book
 
 ## Deployment
 
-The repo is deployed with Vercel using `vercel.json` (Vite preset, `npm run build`, `dist` output). Every push to `main` builds and deploys automatically. To deploy manually:
+Source: <https://github.com/akshaygadhvi00013-lang/expense-tracker>
+
+The repo is connected to Vercel (project `expense-tracker`) using `vercel.json` (Vite preset, `npm run build`, `dist` output). Every push to `main` builds and deploys automatically to <https://expense-tracker-pi-one-90.vercel.app>. To deploy manually:
 
 ```bash
 vercel --prod
@@ -78,7 +80,7 @@ npm run build       # production bundle
 npm run smoke       # real Chrome: focus, save, reload, edit, delete, month view, service worker
 ```
 
-`npm run smoke` needs Google Chrome or Chromium installed; set `CHROME_PATH` if it lives elsewhere.
+`npm run smoke` needs Google Chrome or Chromium installed; set `CHROME_PATH` if it lives elsewhere. Set `APP_URL` to test a deployed URL instead of the local preview, e.g. `APP_URL=https://expense-tracker-pi-one-90.vercel.app npm run smoke`.
 
 ## Project layout
 
