@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="description" content="Instant expense entry with daily and monthly tracking. Works offline and as a home-screen app." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Expenses" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Expense Tracker · Quick Add</title>
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <div>
+            <h1>Expense Tracker</h1>
+            <p>Quick add · daily &amp; monthly totals</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="menu-wrap">
+            <button id="exportBtn" class="icon-btn" type="button" aria-haspopup="true" aria-expanded="false">
+              Export <span aria-hidden="true">▾</span>
+            </button>
+            <div id="exportMenu" class="menu" role="menu" hidden>
+              <button type="button" role="menuitem" data-action="export-json">Download JSON</button>
+              <button type="button" role="menuitem" data-action="export-csv">Download CSV</button>
+              <button type="button" role="menuitem" data-action="import-json">Import JSON…</button>
+              <input id="importInput" type="file" accept="application/json,.json" hidden />
+            </div>
+          </div>
+          <button id="settingsBtn" class="icon-btn icon-only" type="button" title="Settings" aria-label="Settings">⚙</button>
+        </div>
+      </header>
+
+      <section class="quick-card" aria-labelledby="quickTitle">
+        <div class="card-heading">
+          <h2 id="quickTitle">Quick expense</h2>
+          <span class="kbd-hint">Enter to save</span>
+        </div>
+        <form id="quickForm" novalidate>
+          <label class="field amount-field" for="amountInput">
+            <span class="field-label">Amount</span>
+            <span class="amount-wrap">
+              <span id="amountPrefix" class="amount-prefix" aria-hidden="true"></span>
+              <input id="amountInput" name="amount" type="text" inputmode="decimal" autocomplete="off"
+                placeholder="0.00" aria-describedby="amountError" autofocus />
+            </span>
+            <span id="amountError" class="error" role="alert"></span>
+          </label>
+
+          <label class="field" for="noteInput">
+            <span class="field-label">Note <span class="muted">(optional)</span></span>
+            <input id="noteInput" name="note" type="text" maxlength="280" autocomplete="off"
+              placeholder="e.g. Coffee, taxi, groceries" />
+          </label>
+
+          <div class="time-row">
+            <span class="time-summary"><span class="time-dot" aria-hidden="true"></span><span id="timeSummary">Date &amp; time are captured when you save</span></span>
+            <label class="switch"><input id="editTimeToggle" type="checkbox" /><span>Edit time</span></label>
+          </div>
+
+          <div id="dateTimeFields" class="date-time-fields" hidden>
+            <label class="field" for="dateInput"><span class="field-label">Date</span><input id="dateInput" type="date" /></label>
+            <label class="field" for="timeInput"><span class="field-label">Time</span><input id="timeInput" type="time" /></label>
+          </div>
+
+          <button id="saveBtn" class="primary-btn" type="submit">Save expense <span class="btn-key" aria-hidden="true">↵</span></button>
+          <p class="shortcut-hint">Tip: press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> anywhere in the app to jump back here.</p>
+        </form>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Expense views">
+        <button id="tabToday" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="panelToday" data-view="today">Today</button>
+        <button id="tabMonth" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panelMonth" data-view="month">Month</button>
+      </nav>
+
+      <section id="panelToday" class="panel" role="tabpanel" aria-labelledby="tabToday">
+        <div class="period-nav">
+          <button id="prevDay" class="nav-btn" type="button" aria-label="Previous day">‹</button>
+          <input id="dayPicker" type="date" aria-label="Inspect a specific date" />
+          <button id="nextDay" class="nav-btn" type="button" aria-label="Next day">›</button>
+          <button id="todayBtn" class="text-btn" type="button">Today</button>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><span class="stat-label">Spent that day</span><strong id="dayTotal">0.00</strong></div>
+          <div class="stat"><span class="stat-label">Entries</span><strong id="dayCount">0</strong></div>
+        </div>
+        <div id="dayEntries" class="entries"></div>
+      </section>
+
+      <section id="panelMonth" class="panel" role="tabpanel" aria-labelledby="tabMonth" hidden>
+        <div class="period-nav">
+          <button id="prevMonth" class="nav-btn" type="button" aria-label="Previous month">‹</button>
+          <input id="monthPicker" type="month" aria-label="Select month" />
+          <button id="nextMonth" class="nav-btn" type="button" aria-label="Next month">›</button>
+          <button id="thisMonthBtn" class="text-btn" type="button">This month</button>
+        </div>
+        <div class="stat-row stat-row-three">
+          <div class="stat"><span class="stat-label">Month total</span><strong id="monthTotal">0.00</strong></div>
+          <div class="stat"><span class="stat-label">Entries</span><strong id="monthCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Active days</span><strong id="monthDays">0</strong></div>
+        </div>
+        <div class="stat-row stat-row-three secondary-stats">
+          <div class="stat"><span class="stat-label">Avg / active day</span><strong id="avgPerDay">0.00</strong></div>
+          <div class="stat"><span class="stat-label">Avg / entry</span><strong id="avgPerEntry">0.00</strong></div>
+          <div class="stat"><span class="stat-label">Highest day</span><strong id="topDay">0.00</strong></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-heading"><span>Daily spend</span><span class="muted">Tap a bar to view that day</span></div>
+          <div id="monthChart" class="chart"></div>
+        </div>
+        <div id="monthEntries" class="entries"></div>
+      </section>
+
+      <footer class="app-footer">
+        <span>Never leaves this device · works offline</span>
+        <button id="footerExport" class="link-btn" type="button">Export a backup</button>
+      </footer>
+    </div>
+
+    <dialog id="editDialog" class="dialog" aria-labelledby="editTitle">
+      <form id="editForm" novalidate>
+        <h2 id="editTitle">Edit expense</h2>
+        <input id="editId" type="hidden" />
+        <label class="field amount-field" for="editAmount">
+          <span class="field-label">Amount</span>
+          <span class="amount-wrap"><span class="edit-currency" aria-hidden="true"></span><input id="editAmount" type="text" inputmode="decimal" autocomplete="off" /></span>
+          <span id="editAmountError" class="error" role="alert"></span>
+        </label>
+        <label class="field" for="editNote"><span class="field-label">Note</span><input id="editNote" type="text" maxlength="280" autocomplete="off" /></label>
+        <div class="date-time-fields always-show">
+          <label class="field" for="editDate"><span class="field-label">Date</span><input id="editDate" type="date" /></label>
+          <label class="field" for="editTime"><span class="field-label">Time</span><input id="editTime" type="time" /></label>
+        </div>
+        <div class="dialog-actions">
+          <button id="editCancel" class="ghost-btn" type="button">Cancel</button>
+          <button class="primary-btn compact" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="settingsDialog" class="dialog" aria-labelledby="settingsTitle">
+      <form method="dialog">
+        <h2 id="settingsTitle">Settings</h2>
+        <label class="field" for="currencySelect"><span class="field-label">Currency symbol</span>
+          <select id="currencySelect">
+            <option value="">None</option>
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+            <option value="¥">¥ JPY</option>
+          </select>
+        </label>
+        <p class="dialog-note">Expenses are stored in this browser. Export JSON regularly if you want a backup you can move between devices.</p>
+        <div class="dialog-actions split">
+          <button id="clearDataBtn" class="danger-btn" type="button">Clear all entries</button>
+          <button class="ghost-btn" value="close">Done</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toastMsg"></span>
+      <button id="toastAction" type="button" hidden></button>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "Expense Tracker · Quick Add",
+  "short_name": "Expenses",
+  "description": "Instant expense entry with daily and monthly totals. Works offline.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5fb",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Quick expense", "short_name": "Add", "description": "Jump straight to the amount field", "url": "./?view=today" },
+    { "name": "Monthly totals", "short_name": "Month", "description": "See this month's spending", "url": "./?view=month" }
+  ]
+}
